@@ -3,10 +3,20 @@ try { process.loadEnvFile(); } catch {}
 
 const num = v => (v ? Number(v) : undefined);
 
+// "imperatorbiznes.uz", "https://imperatorbiznes.uz/", " 'https://X.uz' " → "https://imperatorbiznes.uz"
+// Brauzer Origin ni aynan "https://domen" ko'rinishida yuboradi, shuning uchun qiymatni shunga keltiramiz.
+export function parseOrigins(value) {
+  return String(value || '')
+    .split(',')
+    .map(s => s.trim().replace(/^["']|["']$/g, '').trim().replace(/\/+$/, '').toLowerCase())
+    .filter(Boolean)
+    .map(s => (/^https?:\/\//.test(s) ? s : `https://${s}`));
+}
+
 export const config = {
   port: Number(process.env.PORT) || 3000,
   // Saytning manzillari, vergul bilan: https://imperator.uz,https://www.imperator.uz
-  allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
+  allowedOrigins: parseOrigins(process.env.ALLOWED_ORIGINS),
   amo: {
     domain: process.env.AMO_DOMAIN,          // imperator.amocrm.ru yoki imperator.kommo.com
     token: process.env.AMO_TOKEN,            // uzoq muddatli token

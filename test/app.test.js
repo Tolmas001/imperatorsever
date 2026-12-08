@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
+import { parseOrigins } from '../src/config.js';
 
 function setup(amoOverride) {
   const calls = [];
@@ -73,4 +74,12 @@ test('health', async () => {
   const { server, url } = setup();
   assert.deepEqual(await (await fetch(url + '/api/health')).json(), { ok: true, crm: true });
   server.close();
+});
+
+test('ALLOWED_ORIGINS https siz, / bilan yoki qo\'shtirnoqda yozilsa ham to\'g\'rilanadi', () => {
+  assert.deepEqual(
+    parseOrigins(' imperatorbiznes.uz, https://www.imperatorbiznes.uz/ ,"http://localhost:5173",,'),
+    ['https://imperatorbiznes.uz', 'https://www.imperatorbiznes.uz', 'http://localhost:5173'],
+  );
+  assert.deepEqual(parseOrigins(undefined), []);
 });
