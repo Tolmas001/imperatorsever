@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
-import { parseOrigins } from '../src/config.js';
+import { parseOrigins, parseDomain, parseToken } from '../src/config.js';
 
 function setup(amoOverride) {
   const calls = [];
@@ -82,4 +82,11 @@ test('ALLOWED_ORIGINS https siz, / bilan yoki qo\'shtirnoqda yozilsa ham to\'g\'
     ['https://imperatorbiznes.uz', 'https://www.imperatorbiznes.uz', 'http://localhost:5173'],
   );
   assert.deepEqual(parseOrigins(undefined), []);
+});
+
+test('AMO_DOMAIN va AMO_TOKEN panelga qanday ko\'chirilsa ham to\'g\'rilanadi', () => {
+  assert.equal(parseDomain(' https://tolmasmarketing.amocrm.ru/ '), 'tolmasmarketing.amocrm.ru');
+  assert.equal(parseDomain('tolmasmarketing.amocrm.ru'), 'tolmasmarketing.amocrm.ru');
+  assert.equal(parseToken(' "Bearer abc.def\n" '), 'abc.def');
+  assert.equal(parseDomain(''), undefined);
 });

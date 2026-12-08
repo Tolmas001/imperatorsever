@@ -1,7 +1,13 @@
 // .env faylini o'qiydi (bo'lmasa — tizim o'zgaruvchilari ishlatiladi)
 try { process.loadEnvFile(); } catch {}
 
-const num = v => (v ? Number(v) : undefined);
+// Panelga ko'chirib qo'yilgan qiymatdagi bo'sh joy va qo'shtirnoqlarni olib tashlaydi
+const str = v => String(v ?? '').trim().replace(/^["']|["']$/g, '').trim();
+const num = v => { const n = Number(str(v)); return str(v) && Number.isInteger(n) && n > 0 ? n : undefined; };
+// "https://tolmasmarketing.amocrm.ru/" → "tolmasmarketing.amocrm.ru"
+export const parseDomain = v => str(v).replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase() || undefined;
+// "Bearer eyJ..." yoki qo'shtirnoqdagi token → "eyJ..."
+export const parseToken = v => str(v).replace(/^bearer\s+/i, '').replace(/\s+/g, '') || undefined;
 
 // "imperatorbiznes.uz", "https://imperatorbiznes.uz/", " 'https://X.uz' " → "https://imperatorbiznes.uz"
 // Brauzer Origin ni aynan "https://domen" ko'rinishida yuboradi, shuning uchun qiymatni shunga keltiramiz.
@@ -18,8 +24,8 @@ export const config = {
   // Saytning manzillari, vergul bilan: https://imperator.uz,https://www.imperator.uz
   allowedOrigins: parseOrigins(process.env.ALLOWED_ORIGINS),
   amo: {
-    domain: process.env.AMO_DOMAIN,          // imperator.amocrm.ru yoki imperator.kommo.com
-    token: process.env.AMO_TOKEN,            // uzoq muddatli token
+    domain: parseDomain(process.env.AMO_DOMAIN),          // imperator.amocrm.ru yoki imperator.kommo.com
+    token: parseToken(process.env.AMO_TOKEN),            // uzoq muddatli token
     pipelineId: num(process.env.AMO_PIPELINE_ID),
     statusId: num(process.env.AMO_STATUS_ID),
     userId: num(process.env.AMO_USER_ID),
